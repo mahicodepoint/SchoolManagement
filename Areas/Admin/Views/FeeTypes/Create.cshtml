@@ -1,0 +1,100 @@
+﻿@model SchoolManagement.Models.Fee.FeeType
+
+@{
+    var isEdit = Model.FeeTypeId != 0;
+    ViewData["Title"] = isEdit ? "Edit Fee Type" : "Create Fee Type";
+    Layout = "~/Views/Shared/_SuperAdminLayout.cshtml";
+    ViewBag.ActiveTabName = "FeeTypes";
+}
+
+<div class="content">
+    <div class="card">
+        <div class="card-body">
+            <div class="card shadow-sm">
+                <div class="card-body border  border-primary">
+                    <h5 class="card-header text-white bg-primary">@ViewData["Title"]</h5>
+                    <hr />
+                    <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(model => model.FeeTypeId)
+
+                        <div class="row">
+                            <!-- Fee Type Name Field -->
+                            <div class="col-3 mb-3">
+                                <label asp-for="Name" class="form-label">Fee Type Name</label>
+                                <input asp-for="Name" class="form-control" aria-label="Fee Type Name" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+
+                            <!-- Frequency Field -->
+                            <div class="col-3 mb-3">
+                                <label asp-for="Frequency" class="form-label">Frequency</label>
+                                <select asp-for="Frequency" class="form-control" aria-label="Frequency">
+                                    <option value="">-Select Frequency-</option>
+                                    <option value="12">Annually (1 time)</option>
+                                    <option value="3">Quarterly (every 3 months)</option>
+                                    <option value="2">Half-Yearly (every 6 months)</option>
+                                    <option value="1">Monthly</option>
+                                </select>
+                                <span asp-validation-for="Frequency" class="text-danger"></span>
+                            </div>
+
+                            <!-- Due Date and Applicable Month Fields -->
+                            <div class="col-4 mb-3">
+                                <label class="form-label">Due Date</label>
+                                <div class="d-flex align-items-center">
+                                    <select asp-for="DueDate" class="form-control me-2" aria-label="Due Date">
+                                        <option value="">-Date-</option>
+                                        @for (int i = 1; i <= 31; i++)
+                                        {
+                                            string suffix = "th";
+                                            if (i % 100 != 11 && i % 10 == 1) suffix = "st";
+                                            else if (i % 100 != 12 && i % 10 == 2) suffix = "nd";
+                                            else if (i % 100 != 13 && i % 10 == 3) suffix = "rd";
+                                            <option value="@i" selected="@(Model.DueDate == i ? "selected" : null)">@i@suffix</option>
+                                        }
+                                    </select>
+
+                                    <span class="input-group-text mx-2">of</span>
+
+                                    <select asp-for="ApplicableFromMonth" class="form-control" aria-label="Applicable From Month">
+                                        <option value="">-Month-</option>
+                                        @{
+                                            var months = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+                                            for (int m = 1; m <= 12; m++)
+                                            {
+                                                <option value="@m" selected="@(Model.ApplicableFromMonth == m ? "selected" : null)">
+                                                    @months[m - 1]
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <span asp-validation-for="DueDate" class="text-danger"></span>
+                                <span asp-validation-for="ApplicableFromMonth" class="text-danger"></span>
+                            </div>
+
+                            <!-- Is Optional Field -->
+                            <div class="col-2 mt-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" asp-for="IsOptional" />
+                                    <label class="form-check-label" asp-for="IsOptional">Is Optional?</label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-12 text-center mt-4">
+                                <input type="submit" value="@(isEdit ? "Update" : "Create")" class="btn btn-primary px-5" />
+                                <a asp-action="Index" class="btn btn-secondary ms-3">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}
